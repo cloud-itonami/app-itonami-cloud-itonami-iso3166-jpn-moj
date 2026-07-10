@@ -1,3 +1,13 @@
 ;; Real-world organization location / contact.
 ;; :head-role is institutional title only — no personal names.
-{:contact-page "https://www.moj.go.jp/", :ooyake-id "gov.jpn.moj", :sourced-from "com-etzhayyim-ooyake gov-units (verbatim where present)", :head-role-note "institutional office title only; personal names of current office-holders are intentionally NOT stored", :official-url "https://www.moj.go.jp/", :head-role "法務大臣", :hq {:last-verified "2026-06-02", :phone "03-3580-4111", :line-en "1-1-1 Kasumigaseki, Chiyoda-ku, Tokyo", :line-local "東京都千代田区霞が関1-1-1", :postal-code "100-8977", :kind "headquarters", :provenance "https://www.moj.go.jp/", :hours "平日 9:30-18:15", :sourcing "representative", :country "jpn"}, :wikidata "Q1031145", :name-en "Ministry of Justice", :name-local "法務省"}
+{:ooyake-id "gov.jpn.moj"
+  :official-url "https://www.moj.go.jp/"
+  :name-en "Ministry of Justice"
+  :name-local "法務省"
+  :wikidata "Q1031145"
+  :head-role "法務大臣"
+  :head-role-note "institutional office title only; personal names of current office-holders are intentionally NOT stored"
+  :contact-page "https://www.moj.go.jp/"
+  :sourced-from "com-etzhayyim-ooyake gov-units (verbatim where present)"
+  :hq {:postal-code "100-8977" :line-local "東京都千代田区霞が関1-1-1" :line-en "1-1-1 Kasumigaseki, Chiyoda-ku, Tokyo" :country "jpn" :phone "03-3580-4111" :hours "平日 9:30-18:15" :kind "headquarters" :provenance "https://www.moj.go.jp/" :last-verified "2026-06-02" :sourcing "representative"}
+}
