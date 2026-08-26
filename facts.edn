@@ -1,0 +1,707 @@
+;; Regulatory source register for JPN-MOJ commercial-registration (商業登記) and
+;; status-of-residence (在留資格) compliance.
+;;
+;; README.md says: "Every regulatory claim must cite the official MOJ source."
+;; Until this file existed there was no such list, so no claim in this
+;; repository could be traced to anything. This is that list.
+;;
+;; Shape is tx-data (a vector of entity maps), like every other EDN corpus in
+;; this workspace, so it loads with
+;;   (d/transact conn (edn/read-string (slurp "facts.edn")))
+;; :source/id is the join key. A law or page not in this table has NO
+;; spec-basis for this repository -- extend the table, never invent an id or a
+;; URL.
+;;
+;; VERIFIED BY `nbb scripts/verify-facts.cljs`, which re-fetches every entry.
+;; Each carries a :source/verify tag naming WHICH check establishes it.
+;;
+;;   :e-gov-law-id   Resolve the law id through the e-Gov law API and require
+;;                   the title and the law number to still match. HTTP status
+;;                   is never consulted here and must not be:
+;;                   laws.e-gov.go.jp is a single-page app that answers
+;;                   HTTP 200 for /law/<anything>, renders "not found"
+;;                   client-side, and therefore cannot tell a real citation
+;;                   from an invented one.
+;;
+;;   :page-identity  Fetch and require three things together: a 2xx, a final
+;;                   URL that is still the page asked for, and the <title>
+;;                   recorded below.
+;;
+;;   :page-text      All of :page-identity, plus every string in
+;;                   :page/must-contain present in the de-tagged body.
+;;
+;; WHY A STATUS IS NOT ENOUGH, MEASURED ON THIS REGISTER'S OWN HOSTS.
+;; www.isa.go.jp answers **HTTP 200 for every path**, redirecting all of them
+;; to https://www.moj.go.jp/isa/. Measured 2026-08-26: the invented path
+;; /no-such-page-zzz999.html comes back 200 with the agency front page. A
+;; status-only checker pointed at any www.isa.go.jp URL reports a pass for a
+;; page that does not exist -- the same shape as the laws.e-gov.go.jp trap,
+;; on a different host, found by asking rather than by assuming. This is why
+;; the register cites the canonical www.moj.go.jp/isa/ paths and keeps exactly
+;; one www.isa.go.jp entry, which declares its redirect.
+;;
+;; THE HOST ASSUMPTIONS ARE MEASURED AT RUN TIME, NOT DATED IN A COMMENT.
+;; The :host-behaviour entities below say what each host does with a path that
+;; does not exist. The verifier fetches a nonexistent path on every host in the
+;; register and fails if the answer has changed. A dated note saying "measured
+;; to 404 correctly" degrades into a constant the moment it is written; a
+;; declaration the run re-measures cannot.
+;;
+;; :source/covers says why an entry is in a commercial-registration and
+;; status-of-residence register. Claims stop at the level actually checked --
+;; law identity, and for the agency pages the title, the URL and the strings
+;; read on 2026-08-26. No article text and no PDF is asserted, because none
+;; was read.
+
+[
+ ;; ── What each host does with a path that does not exist ────────────────────
+ ;; Re-measured on every run. A change here invalidates the check that rests
+ ;; on it, which is the point of writing it down as data.
+
+ {:source/id "host.www-moj-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.moj.go.jp"
+  :host/missing-path :not-found
+  :source/note "Answers a real 404 (236-byte 404 Not Found page). This is what
+                lets :page-identity mean something here on top of the title."}
+
+ {:source/id "host.houmukyoku-moj-go-jp"
+  :source/kind :host-behaviour
+  :host/name "houmukyoku.moj.go.jp"
+  :host/missing-path :not-found}
+
+ {:source/id "host.touki-kyoutaku-online-moj-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.touki-kyoutaku-online.moj.go.jp"
+  :host/missing-path :not-found}
+
+ {:source/id "host.japaneselawtranslation-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.japaneselawtranslation.go.jp"
+  :host/missing-path :not-found}
+
+ {:source/id "host.www-isa-go-jp"
+  :source/kind :host-behaviour
+  :host/name "www.isa.go.jp"
+  :host/missing-path :redirects-to
+  :host/redirect-target "https://www.moj.go.jp/isa/"
+  :source/note "Every path 200s and lands on the agency front page. Nothing on
+                this host can be established by status. The one entry the
+                register keeps here is checked by its declared redirect."}
+
+ ;; ── Statutes: the agency itself ────────────────────────────────────────────
+
+ {:source/id "law.moj-establishment"
+  :source/kind :statute
+  :source/title "法務省設置法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/411AC0000000093"
+  :source/verify :e-gov-law-id
+  :egov/law-id "411AC0000000093"
+  :egov/law-title "法務省設置法"
+  :egov/law-num "平成十一年法律第九十三号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-mandate}
+  :source/note "The Act that constitutes MOJ and, since 2019, the Immigration
+                Services Agency as its external bureau. Article text not read;
+                this entry establishes that the Act exists and is identified
+                correctly, nothing further."}
+
+ ;; ── Statutes: commercial registration (商業登記) ───────────────────────────
+
+ {:source/id "law.commercial-registration"
+  :source/kind :statute
+  :source/title "商業登記法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/338AC0000000125"
+  :source/verify :e-gov-law-id
+  :egov/law-id "338AC0000000125"
+  :egov/law-title "商業登記法"
+  :egov/law-num "昭和三十八年法律第百二十五号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:commercial-registration}}
+
+ {:source/id "law.commercial-registration-rules"
+  :source/kind :statute
+  :source/title "商業登記規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/339M50000010023"
+  :source/verify :e-gov-law-id
+  :egov/law-id "339M50000010023"
+  :egov/law-title "商業登記規則"
+  :egov/law-num "昭和三十九年法務省令第二十三号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:commercial-registration :electronic-certificate}}
+
+ {:source/id "law.companies"
+  :source/kind :statute
+  :source/title "会社法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/417AC0000000086"
+  :source/verify :e-gov-law-id
+  :egov/law-id "417AC0000000086"
+  :egov/law-title "会社法"
+  :egov/law-num "平成十七年法律第八十六号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:corporate-form :commercial-registration}}
+
+ {:source/id "law.companies-rules"
+  :source/kind :statute
+  :source/title "会社法施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/418M60000010012"
+  :source/verify :e-gov-law-id
+  :egov/law-id "418M60000010012"
+  :egov/law-title "会社法施行規則"
+  :egov/law-num "平成十八年法務省令第十二号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:corporate-form}}
+
+ {:source/id "law.general-incorporated-associations"
+  :source/kind :statute
+  :source/title "一般社団法人及び一般財団法人に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/418AC0000000048"
+  :source/verify :e-gov-law-id
+  :egov/law-id "418AC0000000048"
+  :egov/law-title "一般社団法人及び一般財団法人に関する法律"
+  :egov/law-num "平成十八年法律第四十八号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:corporate-form :commercial-registration}
+  :source/note "法人登記 covers more than 会社; an operator incorporating as a
+                一般社団法人 registers under this Act, not 会社法."}
+
+ {:source/id "law.registration-license-tax"
+  :source/kind :statute
+  :source/title "登録免許税法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/342AC0000000035"
+  :source/verify :e-gov-law-id
+  :egov/law-id "342AC0000000035"
+  :egov/law-title "登録免許税法"
+  :egov/law-num "昭和四十二年法律第三十五号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:filing-cost}
+  :source/note "The tax on the registration itself. Administered by NTA, not
+                MOJ -- cited because the filing cannot complete without it, not
+                because this repository's agency owns it."}
+
+ {:source/id "law.registration-fee-order"
+  :source/kind :statute
+  :source/title "登記手数料令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/324CO0000000140"
+  :source/verify :e-gov-law-id
+  :egov/law-id "324CO0000000140"
+  :egov/law-title "登記手数料令"
+  :egov/law-num "昭和二十四年政令第百四十号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:filing-cost :registry-certificate}}
+
+ ;; ── Statutes: status of residence (在留資格) ───────────────────────────────
+
+ {:source/id "law.immigration-control"
+  :source/kind :statute
+  :source/title "出入国管理及び難民認定法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/326CO0000000319"
+  :source/verify :e-gov-law-id
+  :egov/law-id "326CO0000000319"
+  :egov/law-title "出入国管理及び難民認定法"
+  :egov/law-num "昭和二十六年政令第三百十九号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :immigration}
+  :source/note "The id says CO -- this is a 政令 (Cabinet Order No. 319 of
+                1951) that has the force of an Act, and e-Gov types it
+                Act,CabinetOrder. Guessing 326AC... from the fact that it is
+                called a 法 gives an id that does not resolve."}
+
+ {:source/id "law.immigration-control-rules"
+  :source/kind :statute
+  :source/title "出入国管理及び難民認定法施行規則"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/356M50000010054"
+  :source/verify :e-gov-law-id
+  :egov/law-id "356M50000010054"
+  :egov/law-title "出入国管理及び難民認定法施行規則"
+  :egov/law-num "昭和五十六年法務省令第五十四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :application-forms}}
+
+ {:source/id "law.landing-criteria-ordinance"
+  :source/kind :statute
+  :source/title "出入国管理及び難民認定法第七条第一項第二号の基準を定める省令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/402M50000010016"
+  :source/verify :e-gov-law-id
+  :egov/law-id "402M50000010016"
+  :egov/law-title "出入国管理及び難民認定法第七条第一項第二号の基準を定める省令"
+  :egov/law-num "平成二年法務省令第十六号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :landing-criteria}
+  :source/note "上陸許可基準省令. The per-status criteria an employer's offer has
+                to meet live here rather than in the Act."}
+
+ {:source/id "law.ssw-ordinance"
+  :source/kind :statute
+  :source/title "特定技能雇用契約及び一号特定技能外国人支援計画の基準等を定める省令"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/431M60000010005"
+  :source/verify :e-gov-law-id
+  :egov/law-id "431M60000010005"
+  :egov/law-title "特定技能雇用契約及び一号特定技能外国人支援計画の基準等を定める省令"
+  :egov/law-num "平成三十一年法務省令第五号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :specified-skilled-worker}}
+
+ {:source/id "law.technical-intern-training"
+  :source/kind :statute
+  :source/title "外国人の技能実習の適正な実施及び技能実習生の保護に関する法律"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/428AC0000000089"
+  :source/verify :e-gov-law-id
+  :egov/law-id "428AC0000000089"
+  :egov/law-title "外国人の技能実習の適正な実施及び技能実習生の保護に関する法律"
+  :egov/law-num "平成二十八年法律第八十九号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :technical-intern-training}}
+
+ ;; ── Statutes: who may act for the operator ─────────────────────────────────
+ ;; README.md promises to "route final filings to Japan-licensed counsel or a
+ ;; registered agent where the law requires licensed representation". These
+ ;; three Acts are where that requirement lives.
+
+ {:source/id "law.judicial-scrivener"
+  :source/kind :statute
+  :source/title "司法書士法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/325AC1000000197"
+  :source/verify :e-gov-law-id
+  :egov/law-id "325AC1000000197"
+  :egov/law-title "司法書士法"
+  :egov/law-num "昭和二十五年法律第百九十七号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:licensed-representation :commercial-registration}
+  :source/note "Note AC1, not AC0. Acts from before the current Diet numbering
+                take the AC1 form, so the arithmetic guess 325AC0000000197
+                resolves to nothing -- and the /law/ URL for it would still
+                have answered 200."}
+
+ {:source/id "law.administrative-scrivener"
+  :source/kind :statute
+  :source/title "行政書士法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/326AC1000000004"
+  :source/verify :e-gov-law-id
+  :egov/law-id "326AC1000000004"
+  :egov/law-title "行政書士法"
+  :egov/law-num "昭和二十六年法律第四号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:licensed-representation :status-of-residence}}
+
+ {:source/id "law.attorney"
+  :source/kind :statute
+  :source/title "弁護士法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/324AC1000000205"
+  :source/verify :e-gov-law-id
+  :egov/law-id "324AC1000000205"
+  :egov/law-title "弁護士法"
+  :egov/law-num "昭和二十四年法律第二百五号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:licensed-representation}}
+
+ {:source/id "law.administrative-procedure"
+  :source/kind :statute
+  :source/title "行政手続法"
+  :source/publisher "e-Gov 法令検索 (Digital Agency)"
+  :source/url "https://laws.e-gov.go.jp/law/405AC0000000088"
+  :source/verify :e-gov-law-id
+  :egov/law-id "405AC0000000088"
+  :egov/law-title "行政手続法"
+  :egov/law-num "平成五年法律第八十八号"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:administrative-procedure}
+  :source/note "Applies to the disposition and the review timeline for every
+                application in this register, not to any one of them."}
+
+ ;; ── MOJ: the authority this repository is named after ──────────────────────
+
+ {:source/id "moj.official-site"
+  :source/kind :agency-portal
+  :source/title "法務省"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.moj.go.jp/"
+  :source/verify :page-identity
+  :page/title "法務省"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity}
+  :source/note "The same URL organization.edn asserts as :official-url. That
+                assertion had no verifier behind it until this file. Its
+                <title> is the bare agency name, which is the weakest identity
+                signal in this register -- it is carried by the host answering a
+                real 404, which the run re-measures."}
+
+ {:source/id "moj.access-honsyou"
+  :source/kind :agency-portal
+  :source/title "法務省案内図"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.moj.go.jp/hisho/kouhou/map_honsyou.html"
+  :source/verify :page-text
+  :page/title "法務省：法務省案内図"
+  :page/must-contain ["100-8977" "千代田区霞が関1-1-1" "03-3580-4111"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity :headquarters-address}
+  :source/note "This is the entry that makes organization.edn checkable. Its
+                :hq map asserts a postal code, a Japanese-language address line
+                and a phone number with :provenance https://www.moj.go.jp/ and
+                :last-verified 2026-06-02, and nothing re-read them. The three
+                strings are quoted from that map verbatim, so a change on
+                either side turns this entry red."}
+
+ {:source/id "moj.enkaku"
+  :source/kind :agency-portal
+  :source/title "法務省の沿革"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.moj.go.jp/hisho/soshiki/enkaku.html"
+  :source/verify :page-identity
+  :page/title "法務省：法務省の沿革"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity :agency-mandate}}
+
+ ;; ── 法務局 (Legal Affairs Bureau): where 商業登記 is actually filed ─────────
+
+ {:source/id "houmukyoku.top"
+  :source/kind :agency-portal
+  :source/title "法務局"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/static/index.html"
+  :source/verify :page-identity
+  :page/title "法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:registry-office}}
+
+ {:source/id "houmukyoku.commercial-registration"
+  :source/kind :procedure-page
+  :source/title "商業・法人登記申請手続"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/touki2.html"
+  :source/verify :page-identity
+  :page/title "商業・法人登記申請手続：法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:commercial-registration :application-forms}
+  :source/note "The index of application forms. The forms themselves are
+                per-procedure downloads and are not asserted here."}
+
+ {:source/id "houmukyoku.kk-setup-online"
+  :source/kind :procedure-page
+  :source/title "株式会社の設立登記をしたい方（オンライン申請）"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/shogyo_online01.html"
+  :source/verify :page-identity
+  :page/title "株式会社の設立登記をしたい方（オンライン申請）：法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:commercial-registration :online-filing}}
+
+ {:source/id "houmukyoku.certificates"
+  :source/kind :procedure-page
+  :source/title "各種証明書請求手続"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/category_00002.html"
+  :source/verify :page-identity
+  :page/title "各種証明書請求手続：法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:registry-certificate}
+  :source/note "登記事項証明書 is the artefact a counterparty or a public-sector
+                procurement office actually asks the operator for."}
+
+ {:source/id "houmukyoku.online-application"
+  :source/kind :procedure-page
+  :source/title "オンライン申請のご案内"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/category_00003.html"
+  :source/verify :page-identity
+  :page/title "オンライン申請のご案内：法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:online-filing}}
+
+ {:source/id "houmukyoku.jurisdiction"
+  :source/kind :procedure-page
+  :source/title "管轄のご案内"
+  :source/publisher "Legal Affairs Bureau, Ministry of Justice"
+  :source/url "https://houmukyoku.moj.go.jp/homu/static/kankatsu_index.html"
+  :source/verify :page-identity
+  :page/title "管轄のご案内：法務局"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:registry-office :jurisdiction}
+  :source/note "登記 is filed at the bureau with jurisdiction over the head
+                office, not at any bureau. Which one is a lookup, not a
+                constant, so the register cites the lookup."}
+
+ {:source/id "moj.commercial-registration-qa"
+  :source/kind :guidance
+  :source/title "商業・法人登記 Ｑ＆Ａ"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.moj.go.jp/MINJI/minji69.html"
+  :source/verify :page-identity
+  :page/title "法務省：商業・法人登記 Ｑ＆Ａ"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:commercial-registration}}
+
+ {:source/id "moj.commercial-e-certificate"
+  :source/kind :guidance
+  :source/title "ファイル形式（従来型）の商業登記電子証明書の取得方法"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.moj.go.jp/MINJI/minji06_00028.html"
+  :source/verify :page-identity
+  :page/title "法務省：ファイル形式（従来型）の商業登記電子証明書の取得方法"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:electronic-certificate :online-filing}
+  :source/note "The 商業登記電子証明書 is the operator's identity credential for
+                online filings, issued under 商業登記法 and 商業登記規則. It is
+                the one place this repository's :identity capability meets a
+                real Japanese public-key artefact."}
+
+ {:source/id "touki-kyoutaku-online"
+  :source/kind :registry-service
+  :source/title "登記・供託オンライン申請システム"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.touki-kyoutaku-online.moj.go.jp/"
+  :source/verify :page-identity
+  :page/title "登記・供託オンライン申請システム"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:online-filing :registry-certificate}
+  :source/note "The system an online 商業登記 filing is actually submitted
+                through. A separate host from www.moj.go.jp, measured
+                separately."}
+
+ ;; ── 出入国在留管理庁 (Immigration Services Agency) ──────────────────────────
+
+ {:source/id "isa.top"
+  :source/kind :agency-portal
+  :source/title "出入国在留管理庁ホームページ"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/"
+  :source/verify :page-identity
+  :page/title "出入国在留管理庁ホームページ"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity :immigration}}
+
+ {:source/id "isa.legacy-host"
+  :source/kind :agency-portal
+  :source/title "出入国在留管理庁ホームページ (www.isa.go.jp)"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.isa.go.jp/"
+  :source/verify :page-identity
+  :page/title "出入国在留管理庁ホームページ"
+  :page/redirects-to "https://www.moj.go.jp/isa/"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity}
+  :source/note "Kept deliberately, as the one place the register names the
+                www.isa.go.jp host. The redirect is declared, so the check is
+                that the host still lands where it says -- not that it answered
+                200, which it does for every path including invented ones. Any
+                other www.isa.go.jp URL cited anywhere in this repository is
+                unverifiable by construction; use the www.moj.go.jp/isa/ form."}
+
+ {:source/id "isa.organization"
+  :source/kind :agency-portal
+  :source/title "出入国在留管理庁の概要"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/about/organization/index.html"
+  :source/verify :page-identity
+  :page/title "出入国在留管理庁の概要 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:agency-identity :agency-mandate}}
+
+ {:source/id "isa.regional-bureaus"
+  :source/kind :procedure-page
+  :source/title "地方出入国在留管理官署"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/about/region/index.html"
+  :source/verify :page-identity
+  :page/title "地方出入国在留管理官署 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:immigration :jurisdiction}}
+
+ {:source/id "isa.status-index"
+  :source/kind :procedure-page
+  :source/title "在留資格から探す"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/status/index.html"
+  :source/verify :page-identity
+  :page/title "在留資格から探す | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence}}
+
+ {:source/id "isa.status-gijinkoku"
+  :source/kind :procedure-page
+  :source/title "在留資格「技術・人文知識・国際業務」"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/status/gijinkoku.html"
+  :source/verify :page-text
+  :page/title "在留資格「技術・人文知識・国際業務」 | 出入国在留管理庁"
+  :page/must-contain ["上陸許可基準"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :landing-criteria}
+  :source/note "The status most of an operator's foreign professional staff
+                hold. 上陸許可基準 is a body string, not a nav string -- it is
+                absent from the ISA front page, so the check distinguishes this
+                page from a sibling rather than from nothing."}
+
+ {:source/id "isa.status-business-manager"
+  :source/kind :procedure-page
+  :source/title "在留資格「経営・管理」"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/status/businessmanager.html"
+  :source/verify :page-identity
+  :page/title "在留資格「経営・管理」 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :landing-criteria}
+  :source/note "The status an operator's own foreign founder or director holds.
+                Where this repository's two halves meet: the 経営・管理 criteria
+                are read against the 登記事項証明書 the 商業登記 half produces."}
+
+ {:source/id "isa.status-intra-company"
+  :source/kind :procedure-page
+  :source/title "在留資格「企業内転勤」"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/status/intracompanytransfee.html"
+  :source/verify :page-identity
+  :page/title "在留資格「企業内転勤」 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :landing-criteria}}
+
+ {:source/id "isa.status-ssw"
+  :source/kind :procedure-page
+  :source/title "在留資格「特定技能」"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/status/specifiedskilledworker.html"
+  :source/verify :page-identity
+  :page/title "在留資格「特定技能」 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :specified-skilled-worker}}
+
+ {:source/id "isa.coe"
+  :source/kind :procedure-page
+  :source/title "在留資格認定証明書交付申請"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/16-1.html"
+  :source/verify :page-identity
+  :page/title "在留資格認定証明書交付申請 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :application-forms}
+  :source/note "The first filing when an operator brings foreign staff in from
+                outside Japan."}
+
+ {:source/id "isa.change-of-status"
+  :source/kind :procedure-page
+  :source/title "在留資格変更許可申請"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/16-2.html"
+  :source/verify :page-identity
+  :page/title "在留資格変更許可申請 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :application-forms}}
+
+ {:source/id "isa.extension"
+  :source/kind :procedure-page
+  :source/title "在留期間更新許可申請"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/16-3.html"
+  :source/verify :page-identity
+  :page/title "在留期間更新許可申請 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :application-forms}}
+
+ {:source/id "isa.work-eligibility-certificate"
+  :source/kind :procedure-page
+  :source/title "就労資格証明書交付申請"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/16-9.html"
+  :source/verify :page-identity
+  :page/title "就労資格証明書交付申請 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :employment-eligibility}
+  :source/note "The artefact that answers 'may this person do this work for
+                us', which is the question a public-sector contract actually
+                puts to the operator."}
+
+ {:source/id "isa.filing-agent"
+  :source/kind :procedure-page
+  :source/title "申請等取次制度"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri07_00262.html"
+  :source/verify :page-text
+  :page/title "申請等取次制度 | 出入国在留管理庁"
+  :page/must-contain ["申請等取次者"]
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:licensed-representation :status-of-residence}
+  :source/note "The other half of README.md's routing promise: who may file on
+                an applicant's behalf. The eligible-agent list is in linked
+                PDFs that were not read, so this entry establishes that the
+                regime exists and where it is stated -- not who qualifies."}
+
+ {:source/id "isa.residence-notification"
+  :source/kind :procedure-page
+  :source/title "新規上陸後の住居地の届出（中長期在留者）"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/procedures/nyuukokukanri10_00021.html"
+  :source/verify :page-identity
+  :page/title "新規上陸後の住居地の届出（中長期在留者） | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:status-of-residence :ongoing-obligations}
+  :source/note "A continuing obligation after the visa is granted. Compliance
+                does not end at the approval, which is the failure mode a
+                filing-only advisor produces."}
+
+ {:source/id "isa.online"
+  :source/kind :registry-service
+  :source/title "出入国在留管理庁オンライン申請"
+  :source/publisher "Immigration Services Agency, Ministry of Justice"
+  :source/url "https://www.moj.go.jp/isa/applications/online/onlineprocedures.html"
+  :source/verify :page-identity
+  :page/title "出入国在留管理庁オンライン申請 | 出入国在留管理庁"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:online-filing :status-of-residence}}
+
+ ;; ── Reading the law in English ─────────────────────────────────────────────
+
+ {:source/id "japanese-law-translation"
+  :source/kind :registry-service
+  :source/title "Japanese Law Translation"
+  :source/publisher "Ministry of Justice, Japan"
+  :source/url "https://www.japaneselawtranslation.go.jp/"
+  :source/verify :page-identity
+  :page/title "TOP - Japanese Law Translation"
+  :source/retrieved-at "2026-08-26"
+  :source/covers #{:translation}
+  :source/note "MOJ's own translation database. Translations there are
+                unofficial by the site's own statement, so an English rendering
+                is never the citation -- the e-Gov entry above it is."}
+
+ ;; ── What this register does not cover ──────────────────────────────────────
+
+ {:source/id "register.coverage"
+  :source/kind :coverage
+  :coverage/entries 46
+  :coverage/by-verify {:e-gov-law-id 17 :page-identity 26 :page-text 3}
+  :coverage/hosts #{"laws.e-gov.go.jp" "www.moj.go.jp" "houmukyoku.moj.go.jp"
+                    "www.touki-kyoutaku-online.moj.go.jp" "www.isa.go.jp"
+                    "www.japaneselawtranslation.go.jp"}
+  :coverage/not-covered
+  ["Article text. Every statute entry stops at identity -- title and law
+    number. A claim that needs a specific article still needs a person to read
+    it."
+   "PDFs. The application forms behind 商業・法人登記申請手続, and the
+    eligible-agent list behind 申請等取次制度, are downloads that were not
+    fetched."
+   "Fees and processing times. They move, and none is asserted here."
+   "Local Legal Affairs Bureau pages. Only the jurisdiction index is cited;
+    the per-bureau sites are not."
+   "Anything MHLW owns. 外国人雇用状況の届出 is a labour-side obligation that
+    runs alongside these filings and is out of this agency's scope."
+   "organization.edn's :last-verified 2026-06-02. This file re-read the same
+    HQ strings on 2026-08-26 and did not edit that field, so two dates coexist
+    on the same claim."]}
+]
