@@ -57,7 +57,7 @@ A claim in this repository that is not traceable to an entry there has no
 spec-basis; extend the table rather than invent an id or a URL.
 
 ```bash
-nbb scripts/verify-facts.cljs   # 0 = verified, 1 = the register is wrong, 2 = could not answer
+nbb scripts/verify-facts.cljk   # 0 = verified, 1 = the register is wrong, 2 = could not answer
 ```
 
 The run re-fetches every entry and re-measures the assumptions the checks rest
