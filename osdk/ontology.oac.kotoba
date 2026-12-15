@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-moj
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.jpnmojregistryimmigrationcompliance.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-iso3166-jpn-moj")
+  (:iri-base "https://itonami.cloud/ns/jpn-moj-registry-immigration-compliance#")
+
+  (class :jpn-moj-registry-immigration-compliance/OperatorEntity
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/entityId)
+    (:required [:jpn-moj-registry-immigration-compliance/entityId :jpn-moj-registry-immigration-compliance/legalName :jpn-moj-registry-immigration-compliance/corporationNumber :jpn-moj-registry-immigration-compliance/incorporationDate :jpn-moj-registry-immigration-compliance/prefectureCode :jpn-moj-registry-immigration-compliance/isActive :jpn-moj-registry-immigration-compliance/governorId])
+    (:invariant "A RegistryFiling must transition through exactly one terminal state (approved or rejected) and cannot be modified after submission.")
+    (:meaning "Governs the state transitions of a corporate registry filing from submission through bureau review to approval or rejection."))
+
+  (class :jpn-moj-registry-immigration-compliance/RegistryFiling
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/filingId)
+    (:required [:jpn-moj-registry-immigration-compliance/filingId :jpn-moj-registry-immigration-compliance/filingType :jpn-moj-registry-immigration-compliance/submissionDate :jpn-moj-registry-immigration-compliance/status :jpn-moj-registry-immigration-compliance/reviewDays :jpn-moj-registry-immigration-compliance/isApproved :jpn-moj-registry-immigration-compliance/entityId])
+    (:invariant "A ResidencePermit must have isValid=true only when the current timestamp falls between issueDate and expiryDate.")
+    (:meaning "Enforces the temporal validity constraints on status-of-residence permits administered by the Immigration Services Agency."))
+
+  (class :jpn-moj-registry-immigration-compliance/ResidencePermit
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/permitId)
+    (:required [:jpn-moj-registry-immigration-compliance/permitId :jpn-moj-registry-immigration-compliance/permitCategory :jpn-moj-registry-immigration-compliance/holderNationality :jpn-moj-registry-immigration-compliance/issueDate :jpn-moj-registry-immigration-compliance/expiryDate :jpn-moj-registry-immigration-compliance/isValid :jpn-moj-registry-immigration-compliance/entityId :jpn-moj-registry-immigration-compliance/contractId])
+    (:invariant "An OperatorEntity must be linked to at most one ComplianceGovernor with isOnDuty=true.")
+    (:meaning "Ensures that each operator is overseen by exactly one active Compliance Governor at any given time."))
+
+  (class :jpn-moj-registry-immigration-compliance/ComplianceGovernor
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/governorId)
+    (:required [:jpn-moj-registry-immigration-compliance/governorId :jpn-moj-registry-immigration-compliance/governorName :jpn-moj-registry-immigration-compliance/certificationLevel :jpn-moj-registry-immigration-compliance/activeSince :jpn-moj-registry-immigration-compliance/isOnDuty])
+    (:invariant "An AuditLedgerEntry, once recorded, must never be modified or deleted; isVerified must be set to true upon cryptographic seal.")
+    (:meaning "Guarantees that audit ledger entries are append-only and cryptographically verifiable for public-spend transparency."))
+
+  (class :jpn-moj-registry-immigration-compliance/AuditLedgerEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/entryId)
+    (:required [:jpn-moj-registry-immigration-compliance/entryId :jpn-moj-registry-immigration-compliance/actionType :jpn-moj-registry-immigration-compliance/recordedAt :jpn-moj-registry-immigration-compliance/actorId :jpn-moj-registry-immigration-compliance/isVerified :jpn-moj-registry-immigration-compliance/filingId])
+    (:invariant "Every ResidencePermit linked to a PublicContract must have isValid=true and permitCategory compatible with the contract's required skill set")
+    (:meaning "Ensures that all foreign staff engaged under a public-sector contract hold valid residence permits covering their work category."))
+
+  (class :jpn-moj-registry-immigration-compliance/PublicContract
+    (:extends [:kotoba/Resource])
+    (:implements [:jpn-moj-registry-immigration-compliance/DomainGovernedArtifact])
+    (:primary-key :jpn-moj-registry-immigration-compliance/contractId)
+    (:required [:jpn-moj-registry-immigration-compliance/contractId :jpn-moj-registry-immigration-compliance/contractTitle :jpn-moj-registry-immigration-compliance/awardingAgency :jpn-moj-registry-immigration-compliance/contractValue :jpn-moj-registry-immigration-compliance/startDate :jpn-moj-registry-immigration-compliance/endDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A Japanese public-sector contract under which foreign staff are engaged, triggering MOJ immigration compliance requirements."))
+
+  (relation :jpn-moj-registry-immigration-compliance/operatorFiling
+    (:from :jpn-moj-registry-immigration-compliance/OperatorEntity)
+    (:to :jpn-moj-registry-immigration-compliance/RegistryFiling)
+    (:foreign-key :jpn-moj-registry-immigration-compliance/entityId))
+
+  (relation :jpn-moj-registry-immigration-compliance/operatorResidencePermit
+    (:from :jpn-moj-registry-immigration-compliance/OperatorEntity)
+    (:to :jpn-moj-registry-immigration-compliance/ResidencePermit)
+    (:foreign-key :jpn-moj-registry-immigration-compliance/entityId))
+
+  (relation :jpn-moj-registry-immigration-compliance/governorOverseesOperator
+    (:from :jpn-moj-registry-immigration-compliance/ComplianceGovernor)
+    (:to :jpn-moj-registry-immigration-compliance/OperatorEntity)
+    (:foreign-key :jpn-moj-registry-immigration-compliance/governorId))
+
+  (relation :jpn-moj-registry-immigration-compliance/filingAuditTrail
+    (:from :jpn-moj-registry-immigration-compliance/RegistryFiling)
+    (:to :jpn-moj-registry-immigration-compliance/AuditLedgerEntry)
+    (:foreign-key :jpn-moj-registry-immigration-compliance/filingId))
+
+  (relation :jpn-moj-registry-immigration-compliance/contractRequiresPermit
+    (:from :jpn-moj-registry-immigration-compliance/PublicContract)
+    (:to :jpn-moj-registry-immigration-compliance/ResidencePermit)
+    (:foreign-key :jpn-moj-registry-immigration-compliance/contractId))
+
+  (action :jpn-moj-registry-immigration-compliance/submit-registry-filing
+    (:target :jpn-moj-registry-immigration-compliance/RegistryFiling)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Creates and submits a new corporate registry filing (商業登記) to MOJ's Legal Affairs Bureau for the associated operator."))
+
+  (action :jpn-moj-registry-immigration-compliance/renew-residence-permit
+    (:target :jpn-moj-registry-immigration-compliance/ResidencePermit)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiates a renewal process for an expiring status-of-residence (在留資格) permit through the Immigration Services Agency."))
+
+  (action :jpn-moj-registry-immigration-compliance/assign-compliance-governor
+    (:target :jpn-moj-registry-immigration-compliance/ComplianceGovernor)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Assigns an independent Corporate & Immigration Compliance Governor to oversee an operator's MOJ-regulated compliance activities."))
+
+  (action :jpn-moj-registry-immigration-compliance/record-audit-entry
+    (:target :jpn-moj-registry-immigration-compliance/AuditLedgerEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends an immutable audit ledger entry documenting a compliance action, filing change, or permit modification."))
+
+  (action :jpn-moj-registry-immigration-compliance/deactivate-operator
+    (:target :jpn-moj-registry-immigration-compliance/OperatorEntity)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks an operator entity as inactive, halting further registry filings and triggering permit review obligations."))
+
+)
