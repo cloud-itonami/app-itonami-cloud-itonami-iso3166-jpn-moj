@@ -1,8 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { OperatorEntity } from './OperatorEntity.js';
-import type { PublicContract } from './PublicContract.js';
+import type { Iso3166JpnMojSchemeEntry } from './Iso3166JpnMojSchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -16,35 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace ResidencePermit {
+export namespace Iso3166JpnMojReceipt {
   export type PropertyKeys =
-    | 'contractId'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
-    | 'expiryDate'
     | 'governanceStatus'
-    | 'holderNationality'
-    | 'issueDate'
-    | 'isValid'
-    | 'permitCategory'
-    | 'permitId'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly operatorEntity: $SingleLinkAccessor<OperatorEntity>;
-    readonly supportingContract: $SingleLinkAccessor<PublicContract>;
+    readonly schemeEntry: $SingleLinkAccessor<Iso3166JpnMojSchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ContractId'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly contractId: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -60,21 +58,9 @@ export namespace ResidencePermit {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'ExpiryDate'
-     */
-    readonly expiryDate: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -84,33 +70,39 @@ export namespace ResidencePermit {
     /**
      *   property status: active
      *
-     *   display name: 'HolderNationality'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly holderNationality: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'IssueDate'
+     *   display name: 'ReceiptId'
      */
-    readonly issueDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'IsValid'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly isValid: $PropType['boolean'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PermitCategory'
+     *   display name: 'RootCid'
      */
-    readonly permitCategory: $PropType['string'] | undefined;
+    readonly rootCid: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PermitId'
+     *   display name: 'SchemeEntryId'
      */
-    readonly permitId: $PropType['string'];
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,38 +115,44 @@ export namespace ResidencePermit {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<ResidencePermit, ResidencePermit.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Iso3166JpnMojReceipt, Iso3166JpnMojReceipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ResidencePermit.Props = keyof ResidencePermit.Props,
-  > = $Osdk.Instance<ResidencePermit, OPTIONS, K>;
+    K extends keyof Iso3166JpnMojReceipt.Props = keyof Iso3166JpnMojReceipt.Props,
+  > = $Osdk.Instance<Iso3166JpnMojReceipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof ResidencePermit.Props = keyof ResidencePermit.Props,
+    K extends keyof Iso3166JpnMojReceipt.Props = keyof Iso3166JpnMojReceipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface ResidencePermit extends $ObjectTypeDefinition {
+export interface Iso3166JpnMojReceipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'ResidencePermit';
-  primaryKeyApiName: 'permitId';
+  apiName: 'Iso3166JpnMojReceipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: ResidencePermit.ObjectSet;
-    props: ResidencePermit.Props;
-    linksType: ResidencePermit.Links;
-    strictProps: ResidencePermit.StrictProps;
-    requiredProps: 'permitId';
-    apiName: 'ResidencePermit';
-    description: "A status-of-residence (在留資格) record administered by MOJ's Immigration Services Agency (出入国在留管理庁) for foreign staff.";
-    displayName: 'Residence Permit';
+    objectSet: Iso3166JpnMojReceipt.ObjectSet;
+    props: Iso3166JpnMojReceipt.Props;
+    linksType: Iso3166JpnMojReceipt.Links;
+    strictProps: Iso3166JpnMojReceipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Iso3166JpnMojReceipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for ISO3166-JPN-MOJ.';
+    displayName: 'ISO3166-JPN-MOJ Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -162,25 +160,24 @@ export interface ResidencePermit extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      operatorEntity: $ObjectMetadata.Link<OperatorEntity, false>;
-      supportingContract: $ObjectMetadata.Link<PublicContract, false>;
+      schemeEntry: $ObjectMetadata.Link<Iso3166JpnMojSchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'permitId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'ContractId'
+       *   display name: 'CanonicalTargetId'
        */
-      contractId: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,21 +193,9 @@ export interface ResidencePermit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'ExpiryDate'
-       */
-      expiryDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -220,33 +205,39 @@ export interface ResidencePermit extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HolderNationality'
+       *   display name: 'OntologyVerificationState'
        */
-      holderNationality: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IssueDate'
+       *   display name: 'ReceiptId'
        */
-      issueDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'IsValid'
+       *   display name: 'RepositoryAnchorId'
        */
-      isValid: $PropertyDef<'boolean', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PermitCategory'
+       *   display name: 'RootCid'
        */
-      permitCategory: $PropertyDef<'string', 'nullable', 'single'>;
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PermitId'
+       *   display name: 'SchemeEntryId'
        */
-      permitId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -259,22 +250,28 @@ export interface ResidencePermit extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.ResidencePermit';
+    rid: 'ri.Iso3166JpnMojReceipt';
     status: 'ACTIVE';
-    titleProperty: 'permitId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const ResidencePermit = {
+export const Iso3166JpnMojReceipt = {
   type: 'object',
-  apiName: 'ResidencePermit',
+  apiName: 'Iso3166JpnMojReceipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'permitId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.ResidencePermit',
+    rid: 'ri.Iso3166JpnMojReceipt',
   },
-} satisfies ResidencePermit & { internalDoNotUseMetadata: { rid: string } } as ResidencePermit;
+} satisfies Iso3166JpnMojReceipt & { internalDoNotUseMetadata: { rid: string } } as Iso3166JpnMojReceipt;
